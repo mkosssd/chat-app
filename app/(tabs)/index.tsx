@@ -1,36 +1,20 @@
-import React from "react";
-import { View, Text, StyleSheet, FlatList, TouchableOpacity } from "react-native";
+import api from "@/services/api";
+import { useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { router } from "expo-router";
+import React from "react";
+import { FlatList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
-const chats = [
-    {
-        id: "1",
-        name: "John Doe",
-        message: "Hey! How are you?",
-        time: "2:30 PM",
-        avatar: "https://i.pravatar.cc/150?img=1",
-    },
-    {
-        id: "2",
-        name: "Alice",
-        message: "Let's catch up tomorrow",
-        time: "1:10 PM",
-        avatar: "https://i.pravatar.cc/150?img=2",
-    },
-    {
-        id: "3",
-        name: "Rahul",
-        message: "Project completed ✅",
-        time: "Yesterday",
-        avatar: "https://i.pravatar.cc/150?img=3",
-    },
-];
+
 
 export default function ChatHomeScreen() {
-
+    const { data: chats, isLoading, error } = useQuery({
+        queryKey: ['chats'],
+        queryFn: () => api.getAllRooms(),
+    })
+    console.log('chats', chats)
     const renderItem = ({ item }: any) => (
-        <TouchableOpacity onPress={() => router.push(`/conversation/${item.id}`)} style={styles.chatItem}>
+        <TouchableOpacity onPress={() => router.push(`/conversation/${item._id}`)} style={styles.chatItem}>
             <Image source={{ uri: item.avatar }} style={styles.avatar} />
 
             <View style={styles.chatContent}>
@@ -51,8 +35,8 @@ export default function ChatHomeScreen() {
             <Text style={styles.header}>Chats</Text>
 
             <FlatList
-                data={chats}
-                keyExtractor={(item) => item.id}
+                data={chats?.rooms}
+                keyExtractor={(item) => item._id}
                 renderItem={renderItem}
                 ItemSeparatorComponent={() => <View style={styles.separator} />}
             />
