@@ -1,95 +1,106 @@
+import { Button, ButtonText } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import api from "@/services/api";
 import { useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import React from "react";
-import { FlatList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-
-
+import { FlatList, Text, TouchableOpacity, View } from "react-native";
 
 export default function ChatHomeScreen() {
-    const { data: chats, isLoading, error } = useQuery({
-        queryKey: ['chats'],
+    const {
+        data: chats,
+        error,
+        refetch,
+        isFetching,
+    } = useQuery({
+        queryKey: ["chats"],
         queryFn: () => api.getAllRooms(),
-    })
-    console.log('chats', chats)
-    const renderItem = ({ item }: any) => (
-        <TouchableOpacity onPress={() => router.push(`/conversation/${item._id}`)} style={styles.chatItem}>
-            <Image source={{ uri: item.avatar }} style={styles.avatar} />
+    });
 
-            <View style={styles.chatContent}>
-                <View style={styles.row}>
-                    <Text style={styles.name}>{item.name}</Text>
-                    <Text style={styles.time}>{item.time}</Text>
+    const renderItem = ({ item }: any) => (
+        <TouchableOpacity
+            onPress={() => router.push(`/conversation/${item._id}`)}
+            className="flex-row items-center px-4 py-3"
+        >
+            <Image
+                source={{ uri: item.avatar }}
+                style={{
+                    width: 54,
+                    height: 54,
+                    borderRadius: 999,
+                }}
+            />
+
+            <View className="flex-1 ml-3 border-b border-outline-800 pb-3">
+                <View className="flex-row items-center justify-between">
+                    <Text className="text-typography-0 font-bold text-base">
+                        {item.name}
+                    </Text>
+
+                    <Text className="text-typography-400 text-xs">
+                        {item.time}
+                    </Text>
                 </View>
 
-                <Text style={styles.message} numberOfLines={1}>
+                <Text
+                    numberOfLines={1}
+                    className="text-typography-300 text-sm mt-1"
+                >
                     {item.message}
                 </Text>
             </View>
         </TouchableOpacity>
     );
 
-    return (
-        <View style={styles.container}>
-            <Text style={styles.header}>Chats</Text>
+    if (error) {
+        return (
+            <View className="flex-1 items-center justify-center bg-background-950 px-6">
+                <Text className="text-typography-0 text-xl">
+                    Something went wrong
+                </Text>
 
-            <FlatList
-                data={chats?.rooms}
-                keyExtractor={(item) => item._id}
-                renderItem={renderItem}
-                ItemSeparatorComponent={() => <View style={styles.separator} />}
-            />
+                <Text className="text-typography-400 mt-2 text-center">
+                    Please try again later...
+                </Text>
+
+                <Button
+                    onPress={() => refetch()}
+                    action="primary"
+                    className="mt-5 rounded-xl bg-primary-500"
+                >
+                    <ButtonText>Refresh</ButtonText>
+                </Button>
+            </View>
+        );
+    }
+
+    return (
+        <View className="flex-1 bg-background-950 pt-14">
+            <View className="px-4 pb-4">
+                <Text className="text-3xl font-extrabold">
+                    Chats
+                </Text>
+            </View>
+
+            {isFetching ? (
+                <View className="flex-1 items-center justify-center">
+                    <Spinner
+                        size="large"
+                        className="text-primary-500"
+                    />
+                </View>
+            ) : (
+                <FlatList
+                    data={chats?.rooms}
+                    keyExtractor={(item) => item._id}
+                    renderItem={renderItem}
+                    showsVerticalScrollIndicator={false}
+                    contentContainerStyle={{
+                        paddingBottom: 120,
+                    }}
+                />
+            )}
         </View>
     );
 }
-
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: "#fff",
-        paddingTop: 50,
-    },
-    header: {
-        fontSize: 28,
-        fontWeight: "bold",
-        paddingHorizontal: 16,
-        marginBottom: 10,
-    },
-    chatItem: {
-        flexDirection: "row",
-        padding: 12,
-        alignItems: "center",
-    },
-    avatar: {
-        width: 50,
-        height: 50,
-        borderRadius: 25,
-    },
-    chatContent: {
-        flex: 1,
-        marginLeft: 12,
-    },
-    row: {
-        flexDirection: "row",
-        justifyContent: "space-between",
-    },
-    name: {
-        fontSize: 16,
-        fontWeight: "600",
-    },
-    time: {
-        fontSize: 12,
-        color: "#888",
-    },
-    message: {
-        fontSize: 14,
-        color: "#555",
-        marginTop: 4,
-    },
-    separator: {
-        height: 1,
-        backgroundColor: "#eee",
-        marginLeft: 74,
-    },
-});
